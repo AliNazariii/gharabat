@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+.runtime/
+.env
+*.log
+gharabat-data/
+__pycache__/
