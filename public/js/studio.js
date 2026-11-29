@@ -146,7 +146,7 @@ function index(ctx) {
     .map((t) => ({
       topic: t,
       title: normalizeFa(t.title),
-      first: new Set(tokens(t.pages[0].text.slice(0, 480))),
+      first: new Set(tokens(t.text.slice(0, 480))),
       aliases: (hints[t.id] || "").split("|").filter(Boolean).map(normalizeFa),
     }));
   const data = { topics, canon, available, words, concepts, library };

@@ -26,6 +26,24 @@ SECTION_LINK = re.compile(r'^\[.+?\]\([^)]*\.md(?:#[^()]*)?\)$')
 NUMBERED = re.compile(r'^\d+\.\s+')
 NUMBERED_TOPIC = re.compile(r'(words|sentences|keywords|love|mystic|didactic)-\d+')
 
+# These passages carry a sentence across an editorial divider in this edition.
+# The other dividers separate paragraphs, examples, exercises or endnotes.
+CONTINUED_TEXT = (
+    ("آستین کوتاه", "می‌پوشیدند"),
+    ("اگر نادان", "جایگاه دانا"),
+    ("از میان افرد", "تروتمند برگزین"),
+)
+
+
+def join_text(parts):
+    text = parts[0]
+    for part in parts[1:]:
+        continuing = any(text.endswith(left) and part.startswith(right)
+                         for left, right in CONTINUED_TEXT)
+        text += (" " if continuing else "\n\n") + part
+    return text
+
+
 def parse_section(source, section_id, group):
     lines = source.read_text(encoding="utf-8").splitlines()
     section = {"id": section_id, "title": lines[0][2:], "group": group, "topics": []}
@@ -45,7 +63,7 @@ def parse_section(source, section_id, group):
     def finish_topic():
         finish_part()
         if parts:
-            section["topics"].append({"id": topic_id, "title": title, "pages": [{"text": part} for part in parts]})
+            section["topics"].append({"id": topic_id, "title": title, "text": join_text(parts)})
         parts.clear()
 
     for line in lines[1:]:
@@ -75,7 +93,7 @@ def contents_section(sections):
             groups.append("\n".join([section["title"], *titles]))
     groups.extend(["تست‌های سنجشی", "پاسخ تست‌های سنجشی"])
     return {"id": "contents", "title": "فهرست کتاب", "group": "آغاز کتاب", "topics": [{
-        "id": "contents-pages", "title": "فهرست مباحث", "pages": [{"text": "\n\n".join(groups)}]
+        "id": "contents-pages", "title": "فهرست مباحث", "text": "\n\n".join(groups)
     }]}
 
 
@@ -87,7 +105,7 @@ def appendix_references(section):
         if grade is None:
             continue
         lesson = None
-        for line in "\n".join(part["text"] for part in topic["pages"]).splitlines():
+        for line in topic["text"].splitlines():
             if line.startswith("### "):
                 lesson = line[4:]
             elif line.startswith("|") and lesson:

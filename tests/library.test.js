@@ -39,7 +39,33 @@ test("Topic prose wraps to the reader width while verse, contents and question b
   assert.match(libraryView(ctx("topic=appendix-part-1")), /<table><thead>/);
 });
 
-test("all 206 numbered topics and 30 question and answer packs contain readable text", () => {
+test("a topic reads as a single article and includes its full sequence of examples", () => {
+  const html = libraryView(ctx("section=sentences&topic=sentences-01"));
+  assert.equal((html.match(/<article\b/g) || []).length, 1);
+  assert.doesNotMatch(html, /<img\b/);
+  const article = html.match(
+    /<article class="panel reader-text">([\s\S]+?)<\/article>/,
+  )[1];
+  const passages = [
+    "گاهی برخی از اجزای جمله",
+    "پس مصراع دوم",
+    "اجزای مهم حذف‌شده",
+    "ستایش خدا",
+  ];
+  let previous = -1;
+  for (const passage of passages) {
+    const index = article.indexOf(passage);
+    assert.ok(index > previous, passage);
+    previous = index;
+  }
+  assert.match(libraryView(ctx("topic=mystic-22")), /آستین کوتاه می‌پوشیدند/);
+  assert.match(
+    libraryView(ctx("topic=answers-pack-13")),
+    /اگر نادان جایگاه دانا/,
+  );
+});
+
+test("all 206 numbered topics and 30 question and answer packs contain continuous text", () => {
   const ranges = {
     words: 4,
     sentences: 19,
@@ -55,8 +81,8 @@ test("all 206 numbered topics and 30 question and answer packs contain readable 
       assert.ok(topicIndex.has(prefix + "-" + String(n).padStart(2, "0")));
   }
   for (const { t } of topicIndex.values()) {
-    assert.ok(t.pages.length, t.id);
-    assert.ok(t.pages.every(part => part.text.trim()), t.id);
+    assert.deepEqual(Object.keys(t).sort(), ["id", "text", "title"]);
+    assert.ok(t.text.trim(), t.id);
   }
 });
 test("appendix entries, verses and question packs resolve to their corresponding topics", () => {

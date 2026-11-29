@@ -150,7 +150,7 @@ export function libraryView(ctx) {
         : "";
     inner = `<div class="reader-title"><a class="back-link" href="${pattern(s.id)}">${esc(sectionTitle(ctx, s))}</a><h1>${esc(t.title)}</h1>${related}</div>
     ${cards.length ? `<details class="panel verified-list" open><summary>بیت‌های برگزیدهٔ این مبحث</summary>${cards.map((v) => `<div class="shelf-verse"><p>${esc(v.a)}<br>${esc(v.b)}</p>${v.poet ? `<span>${esc(v.poet)}</span>` : ""}</div>`).join("")}</details>` : ""}
-    ${t.pages.map(p => `<article class="panel reader-text">${formatTopic(p.text, t.id)}</article>`).join("")}
+    <article class="panel reader-text">${formatTopic(t.text, t.id)}</article>
     <div class="reader-steps">${prev ? `<a href="${pattern(s.id, prev.id)}">مبحث قبلی<br><b>${esc(prev.title)}</b></a>` : ""}${next ? `<a href="${pattern(s.id, next.id)}">مبحث بعدی<br><b>${esc(next.title)}</b></a>` : ""}</div>`;
   } else if (s) {
     inner = `<div class="reader-title"><div class="eyebrow">${esc(s.group)}</div><h1>${esc(sectionTitle(ctx, s))}</h1></div>
