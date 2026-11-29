@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#103c34" />
     <meta
       name="description"
-      content="کارگاه کشف قرابت معنایی و خوانش بیت‌های فارسی"
+      content="خواندن بیت‌های فارسی، کشف پیوندهای معنایی و بازی با پرسش‌های کتاب قرابت"
     />
     <title>قرابت | پیشخوان</title>
     <link rel="icon" href="/assets/mark.svg" type="image/svg+xml" />
@@ -18,8 +18,9 @@
       crossorigin
     />
     <link rel="stylesheet" href="/css/app.css" />
-    <link rel="stylesheet" href="/css/practice.css" />
+    <link rel="stylesheet" href="/css/game.css" />
     <link rel="stylesheet" href="/css/search.css" />
+    <link rel="stylesheet" href="/css/discover.css" />
     <script type="module" src="/js/app.js"></script>
   </head>
   <body>
@@ -32,29 +33,21 @@
           ></a
         >
         <nav class="topnav" aria-label="ناوبری اصلی">
-          <a href="#/" data-nav="home">پیشخوان</a>
-          <a href="#/workshops" data-nav="workshops">کارگاه‌ها</a>
           <a href="#/library" data-nav="library">کتابخانه</a>
+          <a href="#/discover" data-nav="discover">کشف</a>
+          <a href="#/game" data-nav="game">بازی</a>
         </nav>
-        <a href="#/search" class="nav-search" aria-label="جست‌وجوی بیت"
-          ><svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            aria-hidden="true"
-          >
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m16 16 5 5" /></svg
-          ><span>جست‌وجوی بیت</span><kbd>/</kbd></a
-        >
+        <form class="nav-search" id="nav-search" role="search" aria-label="جست‌وجوی سراسری">
+          <input type="search" name="q" aria-label="عبارت جست‌وجو" placeholder="جست‌وجو در کتاب…" autocomplete="off">
+          <button type="submit" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+        </form>
       </div>
     </header>
     <main id="content" class="container" tabindex="-1">
       <p class="loading" role="status">کتاب در حال باز شدن است…</p>
     </main>
     <noscript
-      >برای باز کردن کارگاه‌های تعاملی، جاوااسکریپت مرورگر را فعال
+      >برای باز کردن کتاب و بازی، جاوااسکریپت مرورگر را فعال
       کنید.</noscript
     >
     <footer class="foot">
@@ -65,15 +58,5 @@
         ><a href="#/library">فهرست کتاب</a>
       </div>
     </footer>
-    <dialog id="share-modal" aria-labelledby="modal-title">
-      <div class="modal-tools">
-        <h2 id="modal-title"></h2>
-        <button id="close-modal" class="button secondary" type="button">
-          بستن
-        </button>
-      </div>
-      <div id="modal-body"></div>
-    </dialog>
-    <div id="notice" role="status" aria-live="polite"></div>
   </body>
 </html>

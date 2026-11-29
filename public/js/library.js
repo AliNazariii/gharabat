@@ -1,4 +1,4 @@
-import { esc, fa, normalize, icon } from "./ui.js";
+import { esc, fa, normalize, icon, bookMarkup } from "./ui.js";
 const numbered = /^(?:love|mystic|didactic)-\d{2}$/;
 const conceptSections = ["love", "mystic", "didactic"];
 const pattern = (section, topic) =>
@@ -19,25 +19,29 @@ const lineatedTopics = new Set([
 const verseSeparator = /\s[/|]\s/u;
 const itemStart = /^(?:[۰-۹٠-٩0-9]+(?:\s*[.)،:-]|\s+)|[-*•]\s+)/u;
 
-function formatTopic(text, topicId) {
+function formatTopic(text, topicId, activeLine) {
   const lines = text.split("\n"),
     blocks = [];
   let para = [],
     rows = [];
+  function marked(entry) {
+    const value = bookMarkup(entry.text).replace(/ {2,}(?=[۱-۴]\))/gu, "<br>");
+    return entry.n === activeLine ? '<mark id="reader-location">' + value + '</mark>' : value;
+  }
   function flushText() {
     if (!para.length) return;
     const keepLines = lineatedTopics.has(topicId);
-    let html = esc(para[0]);
+    let html = marked(para[0]);
     for (let i = 1; i < para.length; i++) {
-      const previous = para[i - 1],
-        current = para[i];
+      const previous = para[i - 1].text,
+        current = para[i].text;
       const newLine =
         keepLines ||
         itemStart.test(current) ||
         verseSeparator.test(current) ||
         verseSeparator.test(previous) ||
         previous.endsWith(":");
-      html += (newLine ? "<br>" : " ") + esc(current);
+      html += (newLine ? "<br>" : " ") + marked(para[i]);
     }
     blocks.push(
       '<p class="' +
@@ -51,7 +55,7 @@ function formatTopic(text, topicId) {
   function flushTable() {
     if (!rows.length) return;
     const cells = (row) =>
-      row
+      row.text
         .slice(1, -1)
         .split("|")
         .map((v) => v.trim());
@@ -60,7 +64,7 @@ function formatTopic(text, topicId) {
       .filter((r) => !cells(r).every((v) => /^:?-+:?$/.test(v)))
       .map(
         (r) =>
-          "<tr>" +
+          (r.n === activeLine ? '<tr id="reader-location">' : "<tr>") +
           cells(r)
             .map((c) => "<td>" + esc(c) + "</td>")
             .join("") +
@@ -68,7 +72,8 @@ function formatTopic(text, topicId) {
       )
       .join("");
     blocks.push(
-      '<div class="table-scroll"><table><thead><tr>' +
+      '<div class="table-scroll"><table><thead>' +
+        (first.n === activeLine ? '<tr id="reader-location">' : "<tr>") +
         cells(first)
           .map((c) => "<th>" + esc(c) + "</th>")
           .join("") +
@@ -78,11 +83,12 @@ function formatTopic(text, topicId) {
     );
     rows = [];
   }
-  for (const raw of lines) {
+  for (const [index, raw] of lines.entries()) {
     const line = raw.trim();
+    const entry = { text: line, n: index + 1 };
     if (line.startsWith("|") && line.endsWith("|")) {
       flushText();
-      rows.push(line);
+      rows.push(entry);
       continue;
     }
     flushTable();
@@ -92,10 +98,10 @@ function formatTopic(text, topicId) {
     }
     if (/^#{1,5}\s/.test(line)) {
       flushText();
-      blocks.push("<h3>" + esc(line.replace(/^#{1,5}\s+/, "")) + "</h3>");
+      blocks.push("<h3>" + marked({ ...entry, text: line.replace(/^#{1,5}\s+/, "") }) + "</h3>");
       continue;
     }
-    para.push(line);
+    para.push(entry);
   }
   flushText();
   flushTable();
@@ -143,14 +149,14 @@ export function libraryView(ctx) {
     const idx = s.topics.indexOf(t),
       prev = s.topics[idx - 1],
       next = s.topics[idx + 1];
-    const cards = ctx.verses.filter((v) => v.topicId === t.id);
+    const group = t.id.match(/^(words|sentences|keywords|love|mystic|didactic)-practice(?:-answers)?$/)?.[1] ||
+      t.id.match(/^(?:answers|questions)-(pack-\d+)$/)?.[1];
     const related =
       s.id === "questions" || s.id === "answers"
         ? `<a class="button secondary" href="#/library?topic=${t.id.replace(s.id, s.id === "questions" ? "answers" : "questions")}">${s.id === "questions" ? "پاسخ همین بسته" : "پرسش‌های همین بسته"} ${icon("arrow")}</a>`
         : "";
-    inner = `<div class="reader-title"><a class="back-link" href="${pattern(s.id)}">${esc(sectionTitle(ctx, s))}</a><h1>${esc(t.title)}</h1>${related}</div>
-    ${cards.length ? `<details class="panel verified-list" open><summary>بیت‌های برگزیدهٔ این مبحث</summary>${cards.map((v) => `<div class="shelf-verse"><p>${esc(v.a)}<br>${esc(v.b)}</p>${v.poet ? `<span>${esc(v.poet)}</span>` : ""}</div>`).join("")}</details>` : ""}
-    <article class="panel reader-text">${formatTopic(t.text, t.id)}</article>
+    inner = `<div class="reader-title"><a class="back-link" href="${pattern(s.id)}">${esc(sectionTitle(ctx, s))}</a><h1>${esc(t.title)}</h1><div class="reader-related">${related}${group ? `<a class="button secondary" href="#/game?group=${esc(group)}">این مجموعه در بازی</a>` : ""}${numbered.test(t.id) ? `<a class="text-link" href="#/discover?node=${esc(t.id)}">این مبحث روی نقشه ${icon("arrow")}</a>` : ""}</div></div>
+    <article class="panel reader-text">${formatTopic(t.text, t.id, Number(params.get("line")))}</article>
     <div class="reader-steps">${prev ? `<a href="${pattern(s.id, prev.id)}">مبحث قبلی<br><b>${esc(prev.title)}</b></a>` : ""}${next ? `<a href="${pattern(s.id, next.id)}">مبحث بعدی<br><b>${esc(next.title)}</b></a>` : ""}</div>`;
   } else if (s) {
     inner = `<div class="reader-title"><div class="eyebrow">${esc(s.group)}</div><h1>${esc(sectionTitle(ctx, s))}</h1></div>
@@ -173,6 +179,8 @@ export function libraryView(ctx) {
 export function bindLibrary(ctx, root) {
   const side = root.querySelector(".sidenav details");
   if (side && matchMedia("(max-width:640px)").matches) side.open = false;
+  const location = root.querySelector("#reader-location");
+  location?.scrollIntoView({ block: "center" });
   const input = root.querySelector("#topic-search");
   input?.addEventListener("input", () => {
     const q = normalize(input.value),

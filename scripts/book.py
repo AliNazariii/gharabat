@@ -133,6 +133,15 @@ def main():
     sections = [parse_section(args.source / path, sid, group) for sid, group, path in SECTIONS]
     sections.insert(1, contents_section(sections))
     topics = {topic["id"]: topic for section in sections for topic in section["topics"]}
+    # Corrections retain the existing line addresses used by the map and the game.
+    edits = json.loads(Path(__file__).with_name("book_edits.json").read_text(encoding="utf-8"))
+    for tid, corrections in edits.items():
+        lines = topics[tid]["text"].split("\n")
+        for line, original, corrected in corrections:
+            if lines[line - 1] not in (original, corrected):
+                raise ValueError(f"Source passage changed: {tid}, line {line}")
+            lines[line - 1] = corrected
+        topics[tid]["text"] = "\n".join(lines)
     for sid, count in [("love", 51), ("mystic", 45), ("didactic", 58), ("words", 4),
                        ("sentences", 19), ("keywords", 29)]:
         assert all(f"{sid}-{n:02}" in topics for n in range(1, count + 1))

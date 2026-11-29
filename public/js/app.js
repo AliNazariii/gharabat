@@ -1,191 +1,94 @@
-import { esc, fa, icon, workshopItems, categories, cardsList } from "./ui.js";
+import { esc, fa, icon } from "./ui.js";
 import { libraryView, bindLibrary } from "./library.js";
-import { practiceView, bindPractice } from "./practice.js";
 import { searchView, bindSearch } from "./search.js";
+import { gameView, bindGame } from "./game.js";
+import { discoverView, bindDiscover } from "./discover.js";
 
-const main = document.querySelector("#content"),
-  modal = document.querySelector("#share-modal"),
-  notice = document.querySelector("#notice");
-let data,
-  noticeTimer,
-  firstRoute = true,
-  routeToken = 0;
-const practiceModes = ["paths", "bridge", "evidence", "reading"];
-const routeName = (mode) =>
-  workshopItems.find((w) => w.id === mode)?.title ||
-  { home: "پیشخوان", library: "کتابخانه", workshops: "کارگاه‌ها" }[mode] ||
-  "صفحه پیدا نشد";
-const go = (route) => {
-  const hash = route.startsWith("#") ? route : "#/" + route.replace(/^\//, "");
-  if (location.hash === hash) return;
-  location.hash = hash;
-};
-function toast(text) {
-  notice.textContent = text;
-  notice.classList.add("visible");
-  clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => notice.classList.remove("visible"), 2800);
-}
-function openDialog(title, html) {
-  modal.querySelector("#modal-title").textContent = title;
-  modal.querySelector("#modal-body").innerHTML = html;
-  if (!modal.open) modal.showModal();
-}
-async function share(route, title) {
-  const hash = String(route).replace(/^#?\/?/, "");
-  const url = new URL(location.pathname, location.origin);
-  url.hash = "/" + hash;
-  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-    try {
-      await navigator.share({ title, url: url.href });
-      return true;
-    } catch (error) {
-      if (error.name === "AbortError") return false;
-    }
+const main = document.querySelector("#content");
+const navSearch = document.querySelector("#nav-search");
+const names = { home: "پیشخوان", library: "کتابخانه", discover: "کشف", game: "بازی قرابت", search: "جست‌وجو" };
+const files = new Map();
+let token = 0, first = true, topicIndex;
+
+function load(name) {
+  if (!files.has(name)) {
+    files.set(name, fetch("/data/" + name + ".json").then(r => {
+      if (!r.ok) throw new Error(name + " " + r.status);
+      return r.json();
+    }).catch(error => { files.delete(name); throw error; }));
   }
-  try {
-    await navigator.clipboard.writeText(url.href);
-    toast("پیوند کپی شد.");
-    return true;
-  } catch {
-    openDialog(
-      "پیوند اشتراک‌گذاری",
-      `<label class="field-label" for="share-url">پیوند را کپی کن</label><input id="share-url" dir="ltr" readonly value="${esc(url.href)}">`,
-    );
-    modal.querySelector("input").select();
-    return false;
-  }
+  return files.get(name);
 }
-document
-  .querySelector("#close-modal")
-  .addEventListener("click", () => modal.close());
-modal.addEventListener("click", (e) => {
-  if (e.target === modal) modal.close();
+function go(route) {
+  location.hash = route.startsWith("#") ? route : "#/" + route.replace(/^\//, "");
+}
+navSearch.addEventListener("submit", e => {
+  e.preventDefault();
+  const q = navSearch.elements.q.value.trim();
+  go(q ? "#/search?" + new URLSearchParams({ q }) : "#/search");
 });
-document.querySelector(".skip").addEventListener("click", (e) => {
+document.querySelector(".skip").addEventListener("click", e => {
   e.preventDefault();
   main.focus();
 });
-document.addEventListener("keydown", (e) => {
-  if (
-    e.key === "/" &&
-    !e.ctrlKey &&
-    !e.metaKey &&
-    !e.altKey &&
-    !modal.open &&
-    !e.target.closest('input, textarea, select, [contenteditable="true"]')
-  ) {
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey &&
+      !e.target.closest("input, textarea, select, [contenteditable=true]")) {
     e.preventDefault();
-    go("#/search");
+    navSearch.elements.q.focus();
+    navSearch.elements.q.select();
   }
 });
-const crumb = (title) =>
-  `<div class="crumb"><a href="#/">پیشخوان</a> / <a href="#/workshops">کارگاه‌ها</a><span> / ${esc(title)}</span></div>`;
-const today = new Date();
-const daySeed =
-  Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000;
-let shelfIndex;
-function verseShelf(ctx) {
-  if (!ctx.verses.length) return "";
-  shelfIndex ??= Math.floor(daySeed) % ctx.verses.length;
-  const v = ctx.verses[shelfIndex],
-    pair = ctx.topicIndex.get(v.topicId);
-  return `<section class="poem-shelf"><div class="quote-glyph" aria-hidden="true">”</div><div><div class="eyebrow">از میان بیت‌های کتاب</div><blockquote>${esc(v.a)}<span> / </span>${esc(v.b)}</blockquote><div class="quote-meta">${v.poet ? `<span>${esc(v.poet)}</span>` : ""} ${pair ? `<a href="#/library?topic=${esc(v.topicId)}">${esc(pair.t.title)}</a>` : ""}</div></div><button class="icon-button" type="button" data-shuffle title="بیت دیگر" aria-label="بیت دیگر">${icon("shuffle")}</button></section>`;
-}
-function homeView(ctx) {
+
+const entries = [
+  ["discover?view=life", "paths", "jade", "زندگی یک بیت", "یک بیت را در بخش‌های مختلف کتاب دنبال کن و ببین هر بار برای توضیح چه چیزی آمده است."],
+  ["discover?view=unfold", "feather", "clay", "بیت بازشونده", "خوانش‌های یک بیت را کنار هم بگذار و اثر مکث و ترتیب واژه‌ها را ببین."],
+  ["game", "layers", "blue", "بازی قرابت", "به سؤال‌های کتاب جواب بده، بعد انتخابت را با پاسخ و توضیح نویسنده بسنج."],
+];
+function homeView() {
   return `<section class="hero"><div class="hero-art" aria-hidden="true"></div><div class="hero-inner">
-    <div class="hero-kicker"><span></span> کارگاه قرابت معنایی</div>
-    <h1>از یک بیت،<br><em>به بیتی دیگر</em></h1>
-    <p>بیت‌های فارسی را کنار هم بخوان و کشف کن کجای حرفشان به هم می‌رسد.</p>
-    <a class="hero-cta" href="#/bridge">شروع با بیتِ پل ${icon("arrow")}</a></div></section>
-    <section class="home-work"><div class="section-heading"><div class="heading-label"><span class="mini-mark"></span><h2>کارگاه‌های قرابت</h2></div><a class="text-link" href="#/workshops">همهٔ کارگاه‌ها ${icon("arrow")}</a></div><div class="card-grid">${cardsList(workshopItems.slice(0, 3))}</div></section>
-    <div id="verse-shelf">${verseShelf(ctx)}</div>
-    <section class="book-callout"><span class="tile-icon">${icon("book")}</span><div><h2>کتابخانهٔ قرابت</h2><p>مبحثی را انتخاب کن و بیت‌ها و توضیح‌هایش را کنار هم بخوان.</p></div><a class="button secondary" href="#/library">باز کردن کتابخانه ${icon("arrow")}</a></section>`;
+    <div class="hero-kicker"><span></span> تناسب مفهومی و قرابت معنایی</div><h1>از یک بیت،<br><em>به بیتی دیگر</em></h1>
+    <p>از یک بیت شروع کن. پیوندش را با بیت‌های دیگر ببین و دلیل هر پیوند را در کتاب بخوان.</p>
+    <a class="hero-cta" href="#/discover">باز کردن نقشهٔ قرابت ${icon("arrow")}</a></div></section>
+    <section class="home-work"><div class="section-heading"><div class="heading-label"><span class="mini-mark"></span><h2>خواندن و مقایسهٔ بیت‌ها</h2></div></div>
+    <div class="card-grid">${entries.map(([url, glyph, color, title, detail]) =>
+      `<a class="work-card ${color}" href="#/${url}"><div class="card-line"><span class="tile-icon">${icon(glyph)}</span></div><h3>${title}</h3><p>${detail}</p><span class="card-arrow">${icon("arrow")}</span></a>`).join("")}</div></section>
+    <section class="book-callout"><span class="tile-icon">${icon("book")}</span><div><h2>کتابخانهٔ قرابت</h2><p>همهٔ فصل‌ها، تمرین‌ها، بسته‌های پرسش و پاسخ و پیوست‌های کتاب.</p></div><a class="button secondary" href="#/library">فهرست کتاب ${icon("arrow")}</a></section>`;
 }
-function workshopsView(ctx) {
-  const selected = Object.hasOwn(categories, ctx.params.get("group"))
-    ? ctx.params.get("group")
-    : "all";
-  const options = Object.entries(categories)
-    .map(
-      ([k, name]) =>
-        `<a class="chip filter" ${k === selected ? 'aria-current="true"' : ""} href="#/workshops${k === "all" ? "" : "?group=" + k}">${name}</a>`,
-    )
-    .join("");
-  return `<div class="crumb"><a href="#/">پیشخوان</a> / کارگاه‌ها</div><div class="reader-title"><h1>کارگاه‌های قرابت</h1></div><nav class="filters" aria-label="نوع کارگاه">${options}</nav><div class="card-grid all-cards">${cardsList(workshopItems.filter((w) => selected === "all" || w.category === selected))}</div>`;
-}
-async function bundle() {
-  const [book, verses, practice] = await Promise.all(
-    ["book", "verses", "practice"].map(async (n) => {
-      const r = await fetch("/data/" + n + ".json");
-      if (!r.ok) throw new Error("data");
-      return r.json();
-    }),
-  );
-  const topicIndex = new Map(
-    book.sections.flatMap((s) => s.topics.map((t) => [t.id, { s, t }])),
-  );
-  return { book, verses, practice, topicIndex };
-}
-function focusMain() {
-  main.focus({ preventScroll: true });
-}
+const views = { home: homeView, library: libraryView, search: searchView, discover: discoverView, game: gameView };
+const binders = { library: bindLibrary, search: bindSearch, discover: bindDiscover, game: bindGame };
 async function render() {
-  const token = ++routeToken;
+  const current = ++token;
+  const [path, query = ""] = location.hash.replace(/^#\/?/, "").split(/\?(.*)/s);
+  const mode = path || "home", params = new URLSearchParams(query);
   try {
-    data ??= bundle().catch((error) => {
-      data = null;
-      throw error;
-    });
-    const corpus = await data;
-    if (token !== routeToken) return;
-    const hash = location.hash.replace(/^#\/?/, "");
-    const split = hash.indexOf("?"),
-      mode = (split === -1 ? hash : hash.slice(0, split)) || "home",
-      params = new URLSearchParams(split === -1 ? "" : hash.slice(split + 1));
-    const ctx = { ...corpus, params, esc, fa, share, go };
-    document.title = "قرابت | " + routeName(mode);
+    const ctx = { params, esc, fa, go, load };
+    if (mode !== "home" && Object.hasOwn(views, mode)) {
+      const [book, discovery, game] = await Promise.all([
+        load("book"),
+        mode === "discover" ? load("discover") : null,
+        mode === "game" ? load("game") : null,
+      ]);
+      topicIndex ??= new Map(book.sections.flatMap(s => s.topics.map(t => [t.id, { s, t }])));
+      Object.assign(ctx, { book, topicIndex, discover: discovery, game });
+    }
+    if (current !== token) return;
+    document.title = (names[mode] || "صفحه پیدا نشد") + " | قرابت";
     main.dataset.mode = mode;
-    let html;
-    if (mode === "home") html = homeView(ctx);
-    else if (mode === "workshops") html = workshopsView(ctx);
-    else if (mode === "library") html = libraryView(ctx);
-    else if (practiceModes.includes(mode))
-      html = crumb(routeName(mode)) + practiceView(mode, ctx);
-    else if (mode === "search")
-      html = crumb(routeName(mode)) + searchView(ctx);
-    else
-      html =
-        '<section class="panel"><h1>این صفحه پیدا نشد</h1><a class="button" href="#/">بازگشت به پیشخوان</a></section>';
-    if (modal.open) modal.close();
-    main.innerHTML = html;
-    const section =
-      mode === "home" ? "home" : mode === "library" ? "library" : "workshops";
+    main.innerHTML = Object.hasOwn(views, mode) ? views[mode](ctx) : '<section class="panel"><h1>این صفحه پیدا نشد</h1><a class="button" href="#/">پیشخوان</a></section>';
     for (const a of document.querySelectorAll("[data-nav]")) {
-      if (a.dataset.nav === section) a.setAttribute("aria-current", "page");
+      if (a.dataset.nav === mode) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     }
-    if (!firstRoute) {
-      focusMain();
-      window.scrollTo(0, 0);
-    }
-    firstRoute = false;
-    if (mode === "library") bindLibrary(ctx, main);
-    if (practiceModes.includes(mode)) await bindPractice(mode, ctx, main);
-    if (mode === "search") bindSearch(ctx, main);
-    if (mode === "home")
-      main.querySelector("#verse-shelf").addEventListener("click", (e) => {
-        if (!e.target.closest("[data-shuffle]")) return;
-        shelfIndex = (shelfIndex + 1) % ctx.verses.length;
-        main.querySelector("#verse-shelf").innerHTML = verseShelf(ctx);
-        main.querySelector("[data-shuffle]").focus();
-      });
+    navSearch.elements.q.value = mode === "search" ? params.get("q") || "" : "";
+    if (!first) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    first = false;
+    if (Object.hasOwn(binders, mode)) binders[mode](ctx, main);
   } catch (error) {
-    if (token !== routeToken) return;
+    if (current !== token) return;
     console.error(error);
-    main.innerHTML =
-      '<section class="panel"><h1>صفحه باز نشد</h1><p>اتصال به سرور کتاب را بررسی کن و دوباره تلاش کن.</p><button class="button" id="retry-load">تلاش دوباره</button></section>';
-    main.querySelector("#retry-load").addEventListener("click", render);
+    main.innerHTML = '<section class="panel"><h1>صفحه باز نشد</h1><button type="button" class="button">تلاش دوباره</button></section>';
+    main.querySelector("button").addEventListener("click", render);
   }
 }
 window.addEventListener("hashchange", render);

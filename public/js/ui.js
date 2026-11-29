@@ -34,59 +34,6 @@ const paths = {
 };
 export const icon = (name, cls = "") =>
   `<svg class="ic ${esc(cls)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.book}</svg>`;
-export const workshopItems = [
-  {
-    id: "bridge",
-    title: "بیتِ پل",
-    category: "play",
-    icon: "bridge",
-    color: "jade",
-    text: "میان دو بیت، بیت سومی را پیدا کن که به هر دو معنا پیوند بخورد.",
-  },
-  {
-    id: "paths",
-    title: "مسیرهای معنا",
-    category: "discover",
-    icon: "paths",
-    color: "clay",
-    text: "از یک فکر مشترک آغاز کن و ببین شعرها به چه نتیجه‌هایی می‌رسند.",
-  },
-  {
-    id: "reading",
-    title: "کارگاه بیت‌خوانی",
-    category: "play",
-    icon: "feather",
-    color: "blue",
-    text: "خوانش واژه‌ها و ترتیب جمله را امتحان کن تا معنای بیت روشن شود.",
-  },
-  {
-    id: "evidence",
-    title: "شاهدِ بیت",
-    category: "play",
-    icon: "evidence",
-    color: "gold",
-    text: "برداشتت را انتخاب کن و واژه‌ای را نشان بده که دلیلت در آن است.",
-  },
-  {
-    id: "search",
-    title: "برای این حرف چه بیتی هست؟",
-    category: "discover",
-    icon: "search",
-    color: "blue",
-    text: "فکرت را به زبان امروز بنویس و در میان بیت‌ها دنبال هم‌معنایش بگرد.",
-  },
-];
-export const categories = {
-  all: "همه",
-  play: "تمرین",
-  discover: "کشف معنا",
-};
-export function cardsList(items) {
-  return items
-    .map(
-      (w) => `<a class="work-card ${w.color}" href="#/${w.id}">
-    <div class="card-line"><span class="tile-icon">${icon(w.icon)}</span><span class="type-label">${categories[w.category]}</span></div>
-    <h3>${w.title}</h3><p>${w.text}</p><span class="card-arrow">${icon("arrow")}</span></a>`,
-    )
-    .join("");
-}
+
+// The printed exercises underline the word or phrase being compared.
+export const bookMarkup = text => esc(text).replace(/__([^_\n]+)__/g, "<u>$1</u>");
