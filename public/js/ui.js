@@ -26,8 +26,6 @@ const paths = {
   evidence:
     '<path d="M5 3h11l3 3v6M5 3v17h7m-4-9h5m-5-4h7"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="m19 19 3 3"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
-  rewrite: '<path d="m4 15-1 6 6-1L21 8l-5-5L4 15Zm10-10 5 5M4 15l5 5"/>',
-  dialogue: '<path d="M3 4h14v10H8l-5 4V4Zm14 4h4v13l-4-3h-5v-4"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
   layers: '<path d="m2 8 10-5 10 5-10 5L2 8Zm1 5 9 4 9-4M3 17l9 4 9-4"/>',
   shuffle:
@@ -77,28 +75,11 @@ export const workshopItems = [
     color: "blue",
     text: "فکرت را به زبان امروز بنویس و در میان بیت‌ها دنبال هم‌معنایش بگرد.",
   },
-  {
-    id: "rewrite",
-    title: "تصویری دیگر",
-    category: "create",
-    icon: "rewrite",
-    color: "clay",
-    text: "معنای بیت را نگه دار و آن را با تصویری از زندگی خودت بازگو کن.",
-  },
-  {
-    id: "dialogue",
-    title: "با یک بیت جواب بده",
-    category: "create",
-    icon: "dialogue",
-    color: "jade",
-    text: "گفت‌وگو را با بیتی آغاز کن و برای دوستت بفرست تا با شعر پاسخ بدهد.",
-  },
 ];
 export const categories = {
   all: "همه",
   play: "تمرین",
   discover: "کشف معنا",
-  create: "نوشتن و گفت‌وگو",
 };
 export function cardsList(items) {
   return items

@@ -1,9 +1,8 @@
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readFile, stat } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import { createReadStream } from "node:fs";
-import { createStudioApi } from "./server/studio.mjs";
 
 const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
 const mime = {
@@ -18,18 +17,8 @@ const mime = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-export async function createApp({
-  dataDir = process.env.DATA_DIR ||
-    fileURLToPath(new URL("./.runtime/", import.meta.url)),
-} = {}) {
-  const verses = JSON.parse(
-    await readFile(path.join(publicDir, "data/verses.json"), "utf8"),
-  );
-  const api = createStudioApi({
-    dataDir,
-    verseIds: new Set(verses.map((verse) => verse.id)),
-  });
-  const server = http.createServer(async (req, res) => {
+export function createApp() {
+  return http.createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader(
@@ -38,16 +27,6 @@ export async function createApp({
     );
     try {
       const { pathname } = new URL(req.url, "http://localhost");
-      if (pathname.startsWith("/api/")) {
-        res.setHeader("Cache-Control", "no-store");
-        if (await api(req, res, pathname)) return;
-        res.writeHead(404).end();
-        return;
-      }
-      if (!["GET", "HEAD"].includes(req.method)) {
-        res.writeHead(405, { Allow: "GET, HEAD" }).end();
-        return;
-      }
       const filepath = path.resolve(
         publicDir,
         "." + (pathname === "/" ? "/index.html" : decodeURIComponent(pathname)),
@@ -59,6 +38,10 @@ export async function createApp({
       const info = await stat(filepath);
       if (!info.isFile()) {
         res.writeHead(404).end();
+        return;
+      }
+      if (!["GET", "HEAD"].includes(req.method)) {
+        res.writeHead(405, { Allow: "GET, HEAD" }).end();
         return;
       }
       const etag = '"' + info.size + "-" + Math.floor(info.mtimeMs) + '"';
@@ -93,15 +76,13 @@ export async function createApp({
       res.writeHead(status).end();
     }
   });
-  server.once("close", api.close);
-  return server;
 }
 
 if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const app = await createApp();
+  const app = createApp();
   const host = process.env.HOST || "127.0.0.1";
   const port = Number(process.env.PORT || 4173);
   app.listen(port, host, () =>

@@ -1,7 +1,7 @@
 import { esc, fa, icon, workshopItems, categories, cardsList } from "./ui.js";
 import { libraryView, bindLibrary } from "./library.js";
 import { practiceView, bindPractice } from "./practice.js";
-import { studioView, bindStudio } from "./studio.js";
+import { searchView, bindSearch } from "./search.js";
 
 const main = document.querySelector("#content"),
   modal = document.querySelector("#share-modal"),
@@ -11,7 +11,6 @@ let data,
   firstRoute = true,
   routeToken = 0;
 const practiceModes = ["paths", "bridge", "evidence", "reading"];
-const studioModes = ["search", "rewrite", "dialogue"];
 const routeName = (mode) =>
   workshopItems.find((w) => w.id === mode)?.title ||
   { home: "پیشخوان", library: "کتابخانه", workshops: "کارگاه‌ها" }[mode] ||
@@ -153,8 +152,8 @@ async function render() {
     else if (mode === "library") html = libraryView(ctx);
     else if (practiceModes.includes(mode))
       html = crumb(routeName(mode)) + practiceView(mode, ctx);
-    else if (studioModes.includes(mode))
-      html = crumb(routeName(mode)) + studioView(mode, ctx);
+    else if (mode === "search")
+      html = crumb(routeName(mode)) + searchView(ctx);
     else
       html =
         '<section class="panel"><h1>این صفحه پیدا نشد</h1><a class="button" href="#/">بازگشت به پیشخوان</a></section>';
@@ -173,7 +172,7 @@ async function render() {
     firstRoute = false;
     if (mode === "library") bindLibrary(ctx, main);
     if (practiceModes.includes(mode)) await bindPractice(mode, ctx, main);
-    if (studioModes.includes(mode)) await bindStudio(mode, ctx, main);
+    if (mode === "search") bindSearch(ctx, main);
     if (mode === "home")
       main.querySelector("#verse-shelf").addEventListener("click", (e) => {
         if (!e.target.closest("[data-shuffle]")) return;

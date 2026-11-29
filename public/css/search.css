@@ -1,0 +1,116 @@
+.search-heading {
+  display: block;
+}
+.search-heading p {
+  max-width: 54ch;
+  margin-top: 0;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.search-box,
+.search-related {
+  padding: clamp(1.1rem, 3vw, 2rem);
+}
+.search-box,
+.search-form,
+.search-results,
+.search-refine {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.search-heading + .search-box,
+.search-refine,
+.search-results {
+  margin-block-start: 1.4rem;
+}
+.search-results h2,
+.search-refine h2 {
+  margin: 0;
+  font-size: 1.18rem;
+}
+.search-inputrow,
+.search-tags,
+.search-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+.search-inputrow input {
+  box-sizing: border-box;
+  flex: 1 1 17rem;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: #fffcf6;
+  border: 1px solid #baae92;
+  border-radius: 0.6rem;
+  padding: 0.68rem 0.85rem;
+  line-height: 1.7;
+}
+.search-inputrow .button {
+  margin: 0;
+}
+.search-tags {
+  gap: 0.45rem;
+}
+.search-tags .chip {
+  text-decoration: none;
+}
+.search-tags .search-selected {
+  background: #1c4b3d;
+  border-color: #1c4b3d;
+  color: #fff;
+}
+.search-quote {
+  min-width: 0;
+}
+.search-couplet {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  margin: 0.35rem 0 0.85rem;
+  line-height: 2.15;
+  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  text-align: center;
+}
+.search-couplet span {
+  overflow-wrap: anywhere;
+}
+.search-couplet span + span::before {
+  content: "·";
+  margin-inline-end: 1.5rem;
+  color: #ab9573;
+}
+.search-meta {
+  justify-content: center;
+  gap: 0.25rem 0.8rem;
+  color: var(--muted, #615c4e);
+  font-size: 0.84rem;
+}
+.search-related a {
+  color: var(--accent, #21563f);
+  font: inherit;
+  font-size: 0.86rem;
+  text-underline-offset: 0.27em;
+}
+@media (max-width: 620px) {
+  .search-couplet {
+    display: grid;
+    gap: 0.1rem;
+    line-height: 1.95;
+  }
+  .search-couplet span + span::before {
+    content: none;
+  }
+  .search-inputrow {
+    display: grid;
+  }
+  .search-inputrow .button {
+    justify-self: start;
+  }
+}
