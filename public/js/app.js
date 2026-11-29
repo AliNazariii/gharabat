@@ -12,7 +12,7 @@ let token = 0, first = true, topicIndex;
 
 function load(name) {
   if (!files.has(name)) {
-    files.set(name, fetch("/data/" + name + ".json").then(r => {
+    files.set(name, fetch("./data/" + name + ".json").then(r => {
       if (!r.ok) throw new Error(name + " " + r.status);
       return r.json();
     }).catch(error => { files.delete(name); throw error; }));

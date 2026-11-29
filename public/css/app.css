@@ -1,6 +1,6 @@
 @font-face {
   font-family: Vazirmatn;
-  src: url("/assets/vazirmatn.woff2") format("woff2");
+  src: url("../assets/vazirmatn.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -196,7 +196,7 @@ button:disabled {
   top: 0;
   bottom: 0;
   width: 54%;
-  background: center 46% / cover no-repeat url("/assets/gol-o-morgh.webp");
+  background: center 46% / cover no-repeat url("../assets/gol-o-morgh.webp");
   mask-image: linear-gradient(to right, #000 82%, transparent);
   -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
 }

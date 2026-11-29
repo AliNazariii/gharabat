@@ -1,34 +1,38 @@
-# قرابت
+# Gharabat
 
-قرابت یک وب‌اپ فارسی برای خواندن و مقایسهٔ بیت‌های کتاب «تناسب مفهومی و قرابت معنایی» اثر هامون سبطی است. داده‌ها و قلم همراه برنامه‌اند و اجرای آن به حساب کاربری یا کلید API وابسته نیست.
+Gharabat is a Persian-language app for exploring how couplets relate in meaning. Its readings, exercises, questions, and answer explanations come from Hamoun Sebti's *Tanasob-e Mafhumi va Gharabat-e Ma'nayi*. The book data and Persian font are bundled with the app. Reading, searching, and playing require no account or API key.
 
-## اجرا
+## Explore the book
 
-در مک روی [Open Gharabat.command](./Open%20Gharabat.command) دوبار کلیک کنید. این فایل برنامه را در [مرورگر محلی](http://127.0.0.1:4387/) باز می‌کند و سرور پس از بستن ترمینال هم در دسترس می‌ماند.
+- **Library.** Read all 297 entries, with each topic's examples and exercises together. Full-text search covers the chapters, questions, answers, and appendices. Selecting a result highlights the matching passage. Search runs in the browser and accounts for common Persian and Arabic letter forms, vowel marks, digits, and half-spaces.
+- **Discover.** Follow a connection on the map to see the passage that supports it. Each link identifies whether a verse appears in a topic, an appendix refers to a concept, or the author compares two meanings. *The Life of a Couplet* follows the same verse through different contexts. *Unfold a Couplet* explores alternative readings and the author's commentary. *Disputed Readings* presents questions the author discusses in detail. *Between Two Couplets* shows the evidence for each step along a path.
+- **Game.** Browse all 505 numbered questions in 36 sets. Of these, 420 cover interpretation and assessment, and 85 cover reading verse. Scored rounds draw from 476 questions, with no repeats in a round and answer choices in their printed order. The other 29 are available for study alongside the source and the author's explanation. The current round can be resumed in the same browser tab.
 
-با Node.js نسخهٔ ۲۲٫۱۳ یا جدیدتر، اجرای مستقیم از پوشهٔ پروژه هم ممکن است.
+## Run locally
+
+Use Node.js 22.13 or later. From the repository root, run the following command and open the [local app](http://127.0.0.1:4173/).
 
 ```sh
 npm start
 ```
 
-سرور پیش‌فرض در [پورت ۴۱۷۳](http://127.0.0.1:4173/) در دسترس است. `npm run dev` سرور را در حالت توسعه اجرا می‌کند و `npm test` آزمون‌ها را اجرا می‌کند.
+Use `npm run dev` to restart the server automatically when its code changes. Run `npm test` for the automated tests.
 
-## بخش‌ها
+On macOS, you can also double-click the Finder launcher. It starts a background server on port 4387 and opens the app in your browser. The server keeps running after the terminal closes. [Open Gharabat.command](./Open%20Gharabat.command)
 
-- **کتابخانه** شامل ۲۹۷ مدخل است. هر مبحث با مثال‌ها و تمرین‌هایش یکجا خوانده می‌شود. جست‌وجوی بالای سایت متن مدخل‌ها، پرسش‌ها، پاسخ‌ها و پیوست‌ها را می‌گردد. انتخاب یک نتیجه محل آن را در کتابخانه مشخص می‌کند.
-- **کشف** پنج راه برای دنبال کردن مطالب کتاب دارد. روی خط نقشه می‌توان شاهد هر پیوند را خواند. «زندگی یک بیت» کاربردهای یک بیت را کنار هم می‌گذارد. «بیت بازشونده» تغییر خوانش و شرح نویسنده را نشان می‌دهد. «پروندهٔ اختلاف» پرسش‌های دارای نکته یا اختلاف در تفسیر را باز می‌کند. «بین دو بیت» مسیری را با ذکر نوع و شاهد هر پیوند نمایش می‌دهد.
-- **بازی** شامل فهرست ۵۰۵ سؤال شماره‌دار در ۳۶ مجموعه است. ۴۲۰ سؤال از بخش‌های مفهومی و بسته‌های سنجشی می‌آیند و ۸۵ سؤال از مباحث خواندن شعر. در دور امتیازی، سؤال‌ها بدون تکرار انتخاب می‌شوند و گزینه‌ها به ترتیب کتاب می‌مانند. برای سؤال‌های ارجاعی و اختلافی، متن کتاب و توضیح نویسنده در دسترس است. دور جاری تا پایان نشست مرورگر قابل ادامه است.
+## Deploy to GitHub Pages
 
-نقشه بین آمدن دو بیت در یک مبحث، ارجاع صریح پیوست و مقایسهٔ معنایی نویسنده تمایز می‌گذارد. جست‌وجوی سراسری محلی است و شکل‌های رایج حروف فارسی و عربی، اعراب، رقم‌ها و نیم‌فاصله را برای مقایسه یکسان می‌کند.
+Select **GitHub Actions** as the publishing source in **Settings → Pages**. Pushes to `main` then test the app, upload `public/` as the site artifact, and deploy it. That directory contains the HTML, JavaScript, stylesheets, book data, and font. The Node.js server is only needed for local use. The deploy job reports the live site URL in the [Actions history](https://github.com/AliNazariii/gharabat/actions).
 
-## داده و بازسازی
+## Data and source references
 
-- `public/data/book.json` متن پیوستهٔ مدخل‌ها و تطبیق‌های پیوست را نگه می‌دارد. فایل `scripts/book_edits.json` اصلاح‌های مقابله‌شده را در محل مشخص ثبت می‌کند تا پیوندها پس از بازسازی هم به همان سطر برسند.
-- `public/data/game.json` متن سؤال‌ها، گزینه‌ها، کلید، تحلیل و نشانی پرسش و پاسخ در کتابخانه را نگه می‌دارد. `scripts/game.py` گروه‌ها و کلیدها را با کتاب و فهرست پاسخ‌های فصل‌ها تطبیق می‌دهد.
-- `public/data/discover.json` دادهٔ نقشه و خوانش‌هاست. `scripts/discover.py` این داده را از متن کتاب، بانک سؤال، خوانش‌های مقابله‌شده و ابیات بازبینی‌شدهٔ `public/data/verses.json` می‌سازد. شواهد بازی و نقشه به متن ذخیره‌شده در همین نسخه اشاره می‌کنند.
+| File | Contents |
+| --- | --- |
+| `public/data/book.json` | Library entries and appendix cross-references. Verified text corrections in `scripts/book_edits.json` preserve the line addresses used by links into the book. |
+| `public/data/game.json` | Questions, answer choices, keys, explanations, and references to the question and answer in the library. `scripts/game.py` checks the sets and keys against the book and chapter answer lists. |
+| `public/data/discover.json` | Map connections and reading examples. `scripts/discover.py` builds them from the library, question bank, checked readings, and reviewed couplets in `public/data/verses.json`. |
 
-برای بازسازی از نسخهٔ Markdown دسته‌بندی‌شده، با پایتون ۳٫۱۰ یا جدیدتر اجرا کنید.
+To rebuild the library and discovery data from the chapter-organized Markdown edition, use Python 3.10 or later and run these commands from the repository root.
 
 ```sh
 python3 scripts/book.py /path/to/pdf_book_konkur_grouped
@@ -37,4 +41,4 @@ python3 scripts/discover.py
 npm test
 ```
 
-قلم وزیرمتن به‌صورت محلی بارگیری می‌شود. [مجوز قلم](public/assets/OFL-Vazirmatn.txt) همراه پروژه است.
+The app serves the Vazirmatn font locally. [Vazirmatn license](public/assets/OFL-Vazirmatn.txt)
