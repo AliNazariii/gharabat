@@ -706,6 +706,10 @@ textarea::placeholder {
 .reader-text p {
   margin: 1em 0;
 }
+.reader-text .reader-prose {
+  text-align: justify;
+  text-align-last: start;
+}
 .table-scroll {
   overflow-x: auto;
 }

@@ -9,13 +9,43 @@ const topicLink = (s, t) =>
   `<a class="topic-row" href="${pattern(s.id, t.id)}"><span>${esc(t.title)}</span>${icon("arrow")}</a>`;
 const cleanTitle = (t) =>
   t.replace(/^(بخش [۱۲۳۴۵۶۷۸۹۰\d]+|درآمد فصل (اول|دوم))\s*[:：]\s*/, "");
-function formatTopic(text) {
+// The contents and opening poems use intentional lineation in this edition.
+const lineatedTopics = new Set([
+  "contents-pages",
+  "front-part-1",
+  "front-part-3",
+  "front-part-5",
+]);
+const verseSeparator = /\s[/|]\s/u;
+const itemStart = /^(?:[۰-۹٠-٩0-9]+(?:\s*[.)،:-]|\s+)|[-*•]\s+)/u;
+
+function formatTopic(text, topicId) {
   const lines = text.split("\n"),
     blocks = [];
   let para = [],
     rows = [];
   function flushText() {
-    if (para.length) blocks.push("<p>" + para.map(esc).join("<br>") + "</p>");
+    if (!para.length) return;
+    const keepLines = lineatedTopics.has(topicId);
+    let html = esc(para[0]);
+    for (let i = 1; i < para.length; i++) {
+      const previous = para[i - 1],
+        current = para[i];
+      const newLine =
+        keepLines ||
+        itemStart.test(current) ||
+        verseSeparator.test(current) ||
+        verseSeparator.test(previous) ||
+        previous.endsWith(":");
+      html += (newLine ? "<br>" : " ") + esc(current);
+    }
+    blocks.push(
+      '<p class="' +
+        (keepLines ? "reader-lines" : "reader-prose") +
+        '">' +
+        html +
+        "</p>",
+    );
     para = [];
   }
   function flushTable() {

@@ -25,6 +25,20 @@ const ctx = (query) => ({
   fa,
 });
 
+test("Topic prose wraps to the reader width while verse, contents and question boundaries stay intact", () => {
+  const intro = libraryView(ctx("topic=reading-intro"));
+  assert.match(intro, /مرا- یا درواقع/);
+  assert.match(intro, /<p class="reader-prose">در این چند سال/);
+  const dedication = libraryView(ctx("topic=front-part-1"));
+  assert.match(dedication, /بر پاره‌سنگی<br>با انگشتانی/);
+  const contents = libraryView(ctx("topic=contents-pages"));
+  assert.match(contents, /درست‌خواندن واژه‌ها<br>توجه به کاربردهای/);
+  const questions = libraryView(ctx("topic=questions-pack-01"));
+  assert.match(questions, /ارتباط معنایی ندارد؟<br>۱\)/);
+  assert.match(questions, /می‌شناس و ممات بی‌عشق می‌پاب»/);
+  assert.match(libraryView(ctx("topic=appendix-part-1")), /<table><thead>/);
+});
+
 test("all 206 numbered topics and 30 question and answer packs contain readable text", () => {
   const ranges = {
     words: 4,
