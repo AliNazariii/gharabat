@@ -2,6 +2,8 @@
 
 Gharabat is a Persian-language app for exploring how couplets relate in meaning. Its readings, exercises, questions, and answer explanations come from Hamoun Sebti's *Tanasob-e Mafhumi va Gharabat-e Ma'nayi*. The book data and Persian font are bundled with the app. Reading, searching, and playing require no account or API key.
 
+[Open Gharabat on GitHub Pages](https://alinazariii.github.io/gharabat/)
+
 ## Explore the book
 
 - **Library.** Read all 297 entries, with each topic's examples and exercises together. Full-text search covers the chapters, questions, answers, and appendices. Selecting a result highlights the matching passage. Search runs in the browser and accounts for common Persian and Arabic letter forms, vowel marks, digits, and half-spaces.
